@@ -307,14 +307,10 @@
 <body>
 
 <script>
-    const savedProfile =
-        localStorage.getItem("motorMonitorProfile");
+    const accessToken =
+        sessionStorage.getItem("motorMonitorAccessToken");
 
-    const signedIn =
-        localStorage.getItem("motorMonitorSignedIn");
-
-    if (!savedProfile || signedIn !== "true") {
-        localStorage.removeItem("motorMonitorSignedIn");
+    if (!accessToken) {
         window.location.href = "signin.html";
     }
 </script>
