@@ -1,96 +1,256 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MotorMonitor | Research</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MotorMonitor | Research</title>
+    <link rel="stylesheet" href="style.css">
 
-<style>
-    :root {
-        --mm-navy: #090d20;
-        --mm-card: rgba(25, 31, 65, 0.88);
-        --mm-purple: #9878ff;
-        --mm-light-purple: #c9baff;
-        --mm-text: #f0edff;
-        --mm-muted: #b7b3d3;
-        --mm-border: rgba(169, 143, 255, 0.22);
-    }
-
-    body {
-        background:
-            radial-gradient(ellipse at 15% 15%, rgba(103, 70, 190, 0.19), transparent 35%),
-            radial-gradient(ellipse at 85% 45%, rgba(56, 85, 170, 0.15), transparent 35%),
-            var(--mm-navy) !important;
-        color: var(--mm-text) !important;
-    }
-
-    header {
-        background: rgba(9, 13, 32, 0.95) !important;
-        border-bottom: 1px solid var(--mm-border);
-    }
-
-    nav {
-        background: transparent !important;
-    }
-
-    .logo {
-        color: var(--mm-light-purple) !important;
-    }
-
-    .nav-links a {
-        color: var(--mm-muted) !important;
-    }
-
-    .nav-links a:hover {
-        color: var(--mm-light-purple) !important;
-    }
-
-    main {
-        color: var(--mm-text);
-    }
-
-    main section {
-        background: var(--mm-card) !important;
-        border: 1px solid var(--mm-border);
-        border-radius: 18px;
-        color: var(--mm-text) !important;
-
-        /* Centre Research inside the box */
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        min-height: 250px;
-    }
-
-    h1, h2, h3 {
-        color: white !important;
-        margin: 0;
-    }
-
-    p {
-        color: var(--mm-muted);
-    }
-
-    a {
-        color: var(--mm-light-purple);
-    }
-
-    footer {
-        background: rgba(7, 10, 25, 0.8) !important;
-        border-top: 1px solid var(--mm-border);
-        color: var(--mm-muted) !important;
-    }
-
-    @media (max-width: 600px) {
-        main section {
-            margin: 20px;
-            padding: 25px;
+    <style>
+        :root {
+            --mm-navy: #090d20;
+            --mm-card: rgba(25, 31, 65, 0.88);
+            --mm-purple: #9878ff;
+            --mm-light-purple: #c9baff;
+            --mm-text: #f0edff;
+            --mm-muted: #b7b3d3;
+            --mm-border: rgba(169, 143, 255, 0.22);
         }
-    }
-</style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(ellipse at 15% 15%, rgba(103, 70, 190, 0.19), transparent 35%),
+                radial-gradient(ellipse at 85% 45%, rgba(56, 85, 170, 0.15), transparent 35%),
+                var(--mm-navy) !important;
+            color: var(--mm-text) !important;
+        }
+
+        header {
+            background: rgba(9, 13, 32, 0.95) !important;
+            border-bottom: 1px solid var(--mm-border);
+        }
+
+        nav {
+            background: transparent !important;
+        }
+
+        .logo {
+            color: var(--mm-light-purple) !important;
+        }
+
+        .nav-links a {
+            color: var(--mm-muted) !important;
+        }
+
+        .nav-links a:hover {
+            color: var(--mm-light-purple) !important;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 55px 20px 80px;
+        }
+
+        .research-intro {
+            background: var(--mm-card);
+            border: 1px solid var(--mm-border);
+            border-radius: 22px;
+            padding: 55px 30px;
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .research-label {
+            color: var(--mm-light-purple);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .research-intro h1 {
+            color: white !important;
+            font-size: 46px;
+            margin: 0 0 18px;
+        }
+
+        .research-intro p {
+            color: var(--mm-muted);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.8;
+            font-size: 17px;
+        }
+
+        .research-section {
+            background: var(--mm-card) !important;
+            border: 1px solid var(--mm-border);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            color: var(--mm-text) !important;
+            display: block;
+            min-height: auto;
+            text-align: left;
+        }
+
+        .section-number {
+            display: inline-block;
+            color: var(--mm-light-purple);
+            background: rgba(152, 120, 255, 0.14);
+            border: 1px solid var(--mm-border);
+            border-radius: 30px;
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .research-section h2 {
+            color: white !important;
+            font-size: 25px;
+            margin: 0 0 18px;
+            line-height: 1.4;
+        }
+
+        .research-section p {
+            color: var(--mm-muted) !important;
+            font-size: 16px;
+            line-height: 1.85;
+            margin: 0 0 16px;
+        }
+
+        .research-section ul {
+            color: var(--mm-muted);
+            line-height: 1.9;
+            padding-left: 24px;
+            margin: 12px 0 20px;
+        }
+
+        .research-section li {
+            padding-left: 5px;
+            margin-bottom: 7px;
+        }
+
+        .source-link {
+            display: inline-block;
+            color: var(--mm-light-purple) !important;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(201, 186, 255, 0.4);
+            padding-bottom: 3px;
+            overflow-wrap: anywhere;
+        }
+
+        .source-link:hover {
+            color: white !important;
+            border-color: white;
+        }
+
+        .research-note {
+            background: rgba(9, 13, 32, 0.65);
+            border: 1px solid var(--mm-border);
+            border-left: 4px solid var(--mm-purple);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-top: 20px;
+        }
+
+        .research-note p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .motor-tests {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin: 20px 0;
+        }
+
+        .motor-test {
+            background: rgba(9, 13, 32, 0.65);
+            border: 1px solid var(--mm-border);
+            border-radius: 13px;
+            padding: 18px;
+        }
+
+        .motor-test h3 {
+            color: var(--mm-light-purple) !important;
+            font-size: 16px;
+            margin: 0 0 8px;
+        }
+
+        .motor-test p {
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .research-section:last-of-type {
+            margin-bottom: 0;
+        }
+
+        footer {
+            background: rgba(7, 10, 25, 0.8) !important;
+            border-top: 1px solid var(--mm-border);
+            color: var(--mm-muted) !important;
+            text-align: center;
+            padding: 25px 15px;
+        }
+
+        footer p {
+            color: var(--mm-muted) !important;
+        }
+
+        @media (max-width: 650px) {
+            main {
+                padding: 35px 15px 55px;
+            }
+
+            .research-intro {
+                padding: 40px 20px;
+            }
+
+            .research-intro h1 {
+                font-size: 36px;
+            }
+
+            .research-intro p {
+                font-size: 15px;
+            }
+
+            .research-section {
+                padding: 24px 20px;
+            }
+
+            .research-section h2 {
+                font-size: 22px;
+            }
+
+            .research-section p {
+                font-size: 15px;
+            }
+
+            .motor-tests {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -98,6 +258,7 @@
 <header>
     <nav>
         <div class="logo">MotorMonitor</div>
+
         <div class="nav-links">
             <a href="index.html">Home</a>
             <a href="test.html">Weekly Test</a>
@@ -107,15 +268,403 @@
 </header>
 
 <main>
-    <section>
+
+    <!-- INTRODUCTION -->
+
+    <section class="research-intro">
+        <div class="research-label">
+            Friedreich's Ataxia Research Project
+        </div>
+
         <h1>Research</h1>
-        <!-- Add your research here -->
+
+        <p>
+            Welcome to the MotorMonitor research page. Here you will
+            find information about Friedreich's ataxia (FRDA), its
+            symptoms and progression, and how technology could help
+            researchers monitor changes in motor function.
+            Sources and further reading are included throughout.
+        </p>
     </section>
+
+    <!-- SECTION 1 -->
+
+    <section class="research-section">
+
+        <div class="section-number">SECTION 01</div>
+
+        <h2>Introduction to Friedreich's Ataxia (FRDA)</h2>
+
+        <p>
+            Friedreich's ataxia (FRDA) is a rare, inherited genetic
+            condition. It affects the nervous system, including the
+            spinal cord, peripheral nerves and parts of the brain
+            involved in movement and coordination. It can also affect
+            the heart.
+        </p>
+
+        <p>
+            Symptoms commonly begin during childhood or adolescence,
+            although the age of onset can vary. FRDA is generally
+            progressive, meaning that symptoms can become more
+            noticeable over time. People may experience difficulties
+            with balance, coordination and movement because of
+            damage to nerve pathways.
+        </p>
+
+        <p>
+            FRDA can also be associated with other health conditions,
+            including diabetes and heart complications.
+        </p>
+
+        <a class="source-link"
+           href="https://www.hopkinsmedicine.org/"
+           target="_blank"
+           rel="noopener noreferrer">
+            Source: Johns Hopkins Medicine
+        </a>
+
+    </section>
+
+    <!-- SECTION 2 -->
+
+    <section class="research-section">
+
+        <div class="section-number">SECTION 02</div>
+
+        <h2>When Does Friedreich's Ataxia Present Itself?</h2>
+
+        <p>
+            Friedreich's ataxia can begin at different ages.
+            The age at which symptoms first appear is considered
+            an important factor when understanding how the
+            condition may develop.
+        </p>
+
+        <p>
+            Age-of-onset categories are commonly described as:
+        </p>
+
+        <ul>
+            <li><strong>Early onset:</strong> 0 to 7 years.</li>
+            <li><strong>Typical onset:</strong> 8 to 14 years.</li>
+            <li><strong>Intermediate onset:</strong> 15 to 25 years.</li>
+            <li><strong>Late onset:</strong> 25 years and older.</li>
+        </ul>
+
+        <p>
+            These categories help describe when symptoms begin.
+            However, the experience and progression of FRDA can
+            differ between individuals.
+        </p>
+
+        <a class="source-link"
+           href="https://www.hopkinsmedicine.org/"
+           target="_blank"
+           rel="noopener noreferrer">
+            Source: Johns Hopkins Medicine
+        </a>
+
+    </section>
+
+    <!-- SECTION 3 -->
+
+    <section class="research-section">
+
+        <div class="section-number">SECTION 03</div>
+
+        <h2>What Are the Symptoms?</h2>
+
+        <p>
+            Symptoms of Friedreich's ataxia can vary from person
+            to person. Common symptoms can affect balance,
+            coordination, speech and movement.
+        </p>
+
+        <p>These may include:</p>
+
+        <ul>
+            <li>Poor balance.</li>
+            <li>Unsteadiness when walking.</li>
+            <li>Reduced muscle coordination.</li>
+            <li>Difficulties with larger body movements.</li>
+            <li>Slurred speech, also known as dysarthria.</li>
+            <li>Reduced fine motor control and precision in the hands and feet.</li>
+            <li>Difficulty with activities such as handwriting or using buttons.</li>
+            <li>Stiffness and cramping in the legs.</li>
+            <li>Reduced or absent reflexes.</li>
+        </ul>
+
+        <p>
+            These symptoms help explain why measuring movement,
+            coordination and reaction time is relevant to the
+            MotorMonitor project.
+        </p>
+
+        <a class="source-link"
+           href="https://www.chop.edu/conditions-diseases/friedreichs-ataxia"
+           target="_blank"
+           rel="noopener noreferrer">
+            Source: Children's Hospital of Philadelphia
+        </a>
+
+    </section>
+
+    <!-- SECTION 4 -->
+
+    <section class="research-section">
+
+        <div class="section-number">SECTION 04</div>
+
+        <h2>What Is the Progression of the Condition?</h2>
+
+        <p>
+            Friedreich's ataxia is generally a progressive condition.
+            This means that symptoms can become more noticeable
+            over time. However, the rate and pattern of progression
+            can vary considerably between individuals.
+        </p>
+
+        <p>
+            As the condition develops, people may experience
+            increasing difficulties with balance, coordination
+            and everyday movement. Other possible complications
+            include:
+        </p>
+
+        <ul>
+            <li>Changes in the shape of the spine, including scoliosis.</li>
+            <li>Foot problems.</li>
+            <li>Heart-related complications.</li>
+            <li>Diabetes in some individuals.</li>
+            <li>Changes in speech, hearing or vision.</li>
+            <li>Increasing difficulty with independent mobility.</li>
+        </ul>
+
+        <p>
+            Some people with FRDA may eventually need mobility
+            support, including a wheelchair. The timing and extent
+            of these changes differ from person to person.
+        </p>
+
+        <p>
+            Medical care and supportive treatments can help manage
+            symptoms and complications. Monitoring changes over
+            time is important when understanding how the condition
+            affects each individual.
+        </p>
+
+        <a class="source-link"
+           href="https://www.hopkinsmedicine.org/"
+           target="_blank"
+           rel="noopener noreferrer">
+            Source: Johns Hopkins Medicine
+        </a>
+
+    </section>
+
+    <!-- SECTION 5 -->
+
+    <section class="research-section">
+
+        <div class="section-number">SECTION 05</div>
+
+        <h2>How Is the Condition Diagnosed?</h2>
+
+        <p>
+            Diagnosing Friedreich's ataxia usually involves a
+            healthcare professional reviewing a person's medical
+            history and carrying out a physical examination.
+            Several tests may be used to investigate symptoms
+            and help confirm a diagnosis.
+        </p>
+
+        <p>These tests may include:</p>
+
+        <ul>
+            <li>Reflex, balance and sensation assessments.</li>
+            <li>Blood tests.</li>
+            <li>Imaging scans, such as MRI or CT scans.</li>
+            <li>Nerve conduction studies to assess nerve activity.</li>
+            <li>Heart tests to check cardiac health.</li>
+            <li>Genetic testing to identify changes in the gene associated with FRDA.</li>
+        </ul>
+
+        <p>
+            Genetic testing is particularly important because
+            Friedreich's ataxia is an inherited genetic condition.
+            A healthcare professional decides which investigations
+            are appropriate for each person.
+        </p>
+
+        <div class="research-note">
+            <p>
+                <strong>Important:</strong> The cost of diagnosis can
+                vary depending on the country, healthcare system,
+                tests required and individual circumstances. A
+                reliable general cost estimate has not been included
+                here.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- SECTION 6 -->
+
+    <section class="research-section">
+
+        <div class="section-number">SECTION 06</div>
+
+        <h2>How Can Technology Be Used to Monitor Potential Symptoms?</h2>
+
+        <p>
+            Technology could help researchers monitor aspects of
+            Friedreich's ataxia by collecting measurements of
+            movement and motor performance.
+        </p>
+
+        <p>
+            For example, wearable sensors can measure walking
+            patterns and physical activity. Computer-based tests
+            can also assess aspects of coordination and reaction
+            time.
+        </p>
+
+        <p>
+            Mishra et al. (2024) investigated digital measurements
+            in people with FRDA. Their research found that some
+            measurements from wearable sensors were associated
+            with established clinical assessments.
+        </p>
+
+        <p>
+            Repeating digital measurements over time could help
+            researchers investigate changes in motor function
+            between clinic visits. However, digital tools need
+            further testing to establish how reliable and accurate
+            they are.
+        </p>
+
+        <div class="research-note">
+            <p>
+                This research is relevant to MotorMonitor because
+                it explores how technology may provide additional
+                information about motor performance over repeated
+                testing sessions.
+            </p>
+        </div>
+
+        <a class="source-link"
+           href="https://doi.org/10.1038/s43856-024-00653-1"
+           target="_blank"
+           rel="noopener noreferrer">
+            Read the research paper: Mishra et al. (2024)
+        </a>
+
+    </section>
+
+    <!-- SECTION 7 -->
+
+    <section class="research-section">
+
+        <div class="section-number">SECTION 07</div>
+
+        <h2>Introducing MotorMonitor</h2>
+
+        <p>
+            As discussed in the previous sections, one of the
+            important features of Friedreich's ataxia is its
+            potential effect on motor control, coordination
+            and precision.
+        </p>
+
+        <p>
+            MotorMonitor is a digital research project designed
+            to measure aspects of motor performance using four
+            phone or tablet-based tests.
+        </p>
+
+        <div class="motor-tests">
+
+            <div class="motor-test">
+                <h3>01. Target Tapping</h3>
+                <p>
+                    Measures aspects of tapping accuracy and
+                    coordination.
+                </p>
+            </div>
+
+            <div class="motor-test">
+                <h3>02. Reaction Time</h3>
+                <p>
+                    Measures how quickly a participant responds
+                    to a visual prompt.
+                </p>
+            </div>
+
+            <div class="motor-test">
+                <h3>03. Alternating Taps</h3>
+                <p>
+                    Measures aspects of repeated alternating
+                    movements and coordination.
+                </p>
+            </div>
+
+            <div class="motor-test">
+                <h3>04. Moving Target</h3>
+                <p>
+                    Measures aspects of tracking and responding
+                    to a moving target.
+                </p>
+            </div>
+
+        </div>
+
+        <p>
+            By recording participants' results across repeated
+            sessions, MotorMonitor aims to help researchers
+            identify patterns and investigate possible changes
+            in coordination and reaction time over time.
+        </p>
+
+        <p>
+            One potential advantage is that participants could
+            complete the tests remotely. This may make regular
+            testing more convenient and reduce the need for
+            frequent in-person appointments.
+        </p>
+
+        <p>
+            Neurological assessments remain essential when
+            evaluating Friedreich's ataxia. MotorMonitor is
+            intended to investigate whether digital measurements
+            could complement these assessments by providing
+            additional information between clinical visits.
+        </p>
+
+        <div class="research-note">
+            <p>
+                <strong>Limitations:</strong> MotorMonitor is a
+                research prototype. Further research is needed
+                to establish whether its tests are reliable,
+                accurate and useful for monitoring motor function.
+                It is not a diagnostic tool and cannot replace
+                professional medical assessments.
+            </p>
+        </div>
+
+    </section>
+
 </main>
 
 <footer>
-    <p>MotorMonitor — Young Scientist & Technology Exhibition Project</p>
-    <p>Research prototype • Not for medical diagnosis</p>
+    <p>
+        MotorMonitor — Young Scientist & Technology Exhibition Project
+    </p>
+
+    <p>
+        Research prototype • Not for medical diagnosis
+    </p>
 </footer>
 
 </body>
