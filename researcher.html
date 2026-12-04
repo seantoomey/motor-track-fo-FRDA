@@ -5,532 +5,290 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MotorMonitor | Research Dashboard</title>
-
 <style>
-:root {
-  --bg:#090d20;
-  --card:rgba(25,31,65,.94);
-  --purple:#9878ff;
-  --light:#c9baff;
-  --white:#f5f3ff;
-  --muted:#aaa8c8;
-  --border:rgba(152,120,255,.25);
-}
-* {box-sizing:border-box}
-body {
-  margin:0;
-  min-height:100vh;
-  background:radial-gradient(circle at top right,#30245e,transparent 40%),linear-gradient(135deg,#090d20,#151633);
-  color:var(--white);
-  font-family:Arial,sans-serif;
-}
-header {
-  padding:22px 6%;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:15px;
-}
-.logo {font-size:23px;font-weight:bold;color:var(--light);text-decoration:none}
-button,select {font:inherit}
-button {
-  background:linear-gradient(100deg,#8060ed,#a184ff);
-  color:white;border:0;border-radius:9px;
-  padding:12px 17px;cursor:pointer;font-weight:bold;
-}
-.secondary {background:#25264d;border:1px solid var(--border)}
-button:disabled {opacity:.5;cursor:wait}
-main {width:92%;max-width:1250px;margin:35px auto}
-.eyebrow {color:var(--light);font-size:12px;letter-spacing:2px}
-h1 {font-size:32px;margin:10px 0}
-h2 {font-size:20px;margin-top:0}
-.muted {color:var(--muted);line-height:1.6}
-.grid {
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:15px;margin:25px 0;
-}
-.card {
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:15px;padding:22px;margin-bottom:20px;
-  min-width:0;
-}
-.stat {font-size:32px;color:var(--light);font-weight:bold;margin:12px 0}
-.stat-label {color:var(--muted);font-size:14px}
-.toolbar {display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}
-select {
-  background:#10152e;color:white;border:1px solid var(--border);
-  border-radius:9px;padding:12px;min-width:230px;
-}
-.status {
-  padding:14px;border-radius:9px;margin:18px 0;
-  background:rgba(152,120,255,.12);color:var(--light);
-  overflow-wrap:anywhere;line-height:1.5;
-}
-.status.error {background:rgba(255,80,100,.12);color:#ffabb6}
-.table-wrap {overflow-x:auto}
-table {border-collapse:collapse;width:100%;font-size:14px}
-td,th {padding:13px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
-th {color:var(--light)}
-.small {font-size:12px;color:var(--muted)}
-.chart {width:100%;overflow:hidden;margin-top:15px}
-.chart svg {width:100%;height:auto;display:block}
-.chart-line {fill:none;stroke:#a184ff;stroke-width:3}
-.chart-dot {fill:#c9baff}
-.chart-grid {stroke:rgba(201,186,255,.18)}
-.chart-label {fill:#aaa8c8;font-size:11px}
-.report {white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}
-footer {text-align:center;padding:25px;color:var(--muted);font-size:13px}
-@media(max-width:750px) {
-  .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
-  h1 {font-size:26px}
-}
-@media(max-width:420px) {
-  .grid {gap:8px}
-  .card {padding:14px}
-  .stat {font-size:25px}
-}
+*{box-sizing:border-box}
+body{margin:0;background:#090d20;color:#f4f1ff;font-family:Arial,sans-serif;padding:25px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+h1{color:#c9baff;margin-bottom:5px}
+h2{color:#c9baff}
+p{color:#c4c0dc}
+button,select{background:#30275c;color:white;border:1px solid #8068c9;padding:12px 17px;border-radius:9px;cursor:pointer}
+button:hover{background:#493b7d}
+.card{background:#191f41;border:1px solid #44386f;border-radius:14px;padding:20px;margin-top:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
+.stat{background:#252b52;padding:20px;border-radius:12px}
+.stat strong{display:block;font-size:30px;color:#c9baff;margin-top:10px}
+#status{padding:15px;background:#252b52;border-radius:10px;margin-top:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.error{color:#ffb4b4}
+table{width:100%;border-collapse:collapse;margin-top:15px;min-width:650px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #44386f}
+th{color:#c9baff}
+.table-wrap{overflow-x:auto}
+canvas{width:100%;max-height:300px}
+.hidden{display:none}
 </style>
 </head>
-
 <body>
 
 <header>
-  <a href="index.html" class="logo">MotorMonitor</a>
-  <div class="toolbar">
-    <button class="secondary" id="refresh">Refresh data</button>
-    <button class="secondary" id="logout">Log out</button>
-  </div>
+<div>
+<h1>MotorMonitor</h1>
+<p>Researcher dashboard</p>
+</div>
+<button onclick="logout()">Sign out</button>
 </header>
 
-<main>
+<div id="status">Checking researcher session...</div>
 
-<div class="eyebrow">PRIVATE RESEARCHER PORTAL</div>
-<h1>Research Dashboard</h1>
-<p class="muted">
-Explore participant results, historical patterns and motor performance data.
-</p>
+<div id="dashboard" class="hidden">
 
-<div id="status" class="status">Connecting...</div>
-
-<div class="grid">
-  <div class="card">
-    <div class="stat-label">Total participants</div>
-    <div class="stat" id="participants-count">—</div>
-  </div>
-  <div class="card">
-    <div class="stat-label">Tests completed</div>
-    <div class="stat" id="tests-count">—</div>
-  </div>
-  <div class="card">
-    <div class="stat-label">Participants with results</div>
-    <div class="stat" id="active-count">—</div>
-  </div>
-  <div class="card">
-    <div class="stat-label">Latest test</div>
-    <div class="stat" id="latest-date" style="font-size:19px">—</div>
-  </div>
+<div class="stats">
+<div class="stat">Participants<strong id="participantCount">—</strong></div>
+<div class="stat">Total tests<strong id="testCount">—</strong></div>
+<div class="stat">Last test<strong id="lastTest">—</strong></div>
 </div>
 
-<section class="card">
-  <h2>Participant analysis</h2>
-  <p class="muted">Choose a participant to view their historical results.</p>
-  <div class="toolbar">
-    <select id="participant-select">
-      <option value="">Loading participants...</option>
-    </select>
-  </div>
-  <div id="participant-summary" class="muted">
-    Select a participant.
-  </div>
-</section>
+<div class="card">
+<h2>Participant results</h2>
+<select id="participantSelect">
+<option value="">Select a participant</option>
+</select>
+<div id="participantInfo"></div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Target tapping</th>
+<th>Reaction time</th>
+<th>Alternating taps</th>
+<th>Moving target</th>
+</tr>
+</thead>
+<tbody id="resultsTable">
+<tr><td colspan="5">Select a participant.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
 
-<section class="card">
-  <h2>Historical test results</h2>
-  <div id="results-table" class="table-wrap">
-    <p class="muted">No participant selected.</p>
-  </div>
-</section>
+<div class="card">
+<h2>Research summary</h2>
+<p id="report">Select a participant to view their research summary.</p>
+</div>
 
-<section class="card">
-  <h2>Performance trends</h2>
-  <p class="small">
-    Charts display repeated numeric measurements. Check the original
-    test scoring definitions before interpreting the direction of a trend.
-  </p>
-  <div id="charts" class="muted">Select a participant.</div>
-</section>
+<div class="card">
+<h2>Data quality</h2>
+<p id="quality">Data quality information will appear here.</p>
+</div>
 
-<section class="card">
-  <h2>Research review report</h2>
-  <div id="report" class="report muted">
-    Select a participant to generate a report.
-  </div>
-</section>
-
-<section class="card">
-  <h2>Data quality</h2>
-  <div id="quality" class="muted">
-    Data quality information will appear here.
-  </div>
-</section>
-
-</main>
-
-<footer>MotorMonitor Research Portal · Private Research Access</footer>
+</div>
 
 <script>
-(() => {
-"use strict";
+const SUPABASE_URL = "https://lihamiyfzlvfmmpcorlb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_6FLGvBrAmvQP9F6SbpFA_bzGdr8kd";
 
-const URL =
-"https://lihamiyfzlvfmmpcorlb.supabase.co";
-
-const KEY =
-"sb_publishable_6FLGvBrAmvQP9F6SbpFA_bzGdr8kd";
-
-const token =
-sessionStorage.getItem("motorMonitorResearcherToken");
-
-const researcherId =
-sessionStorage.getItem("motorMonitorResearcherId");
+const token = sessionStorage.getItem("motorMonitorResearcherToken");
+const researcherId = sessionStorage.getItem("motorMonitorResearcherId");
 
 const statusBox = document.getElementById("status");
+const dashboard = document.getElementById("dashboard");
 
 let participants = [];
 let results = [];
 
-const TESTS = [
-["target_tapping","Target Tapping"],
-["reaction_time","Reaction Time"],
-["alternating_taps","Alternating Taps"],
-["moving_target","Moving Target"]
-];
-
-function showStatus(message,error=false) {
-  statusBox.textContent = message;
-  statusBox.className = error ? "status error" : "status";
+function showStatus(message, isError=false) {
+    statusBox.textContent = message;
+    statusBox.className = isError ? "error" : "";
+    statusBox.style.display = "block";
 }
 
 function logout() {
-  sessionStorage.removeItem("motorMonitorResearcherToken");
-  sessionStorage.removeItem("motorMonitorResearcherRefreshToken");
-  sessionStorage.removeItem("motorMonitorResearcherId");
-  window.location.href = "researcher-login.html";
-}
-
-document.getElementById("logout").onclick = logout;
-document.getElementById("refresh").onclick = loadData;
-
-if (!token || !researcherId) {
-  showStatus("Your researcher session is missing. Please sign in again.",true);
-  setTimeout(() => {
+    sessionStorage.removeItem("motorMonitorResearcherToken");
+    sessionStorage.removeItem("motorMonitorResearcherRefreshToken");
+    sessionStorage.removeItem("motorMonitorResearcherId");
     window.location.href = "researcher-login.html";
-  },1500);
-  return;
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g,c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#039;"
-  })[c]);
-}
+function displayValue(value) {
+    if (value === null || value === undefined) return "—";
 
-function dateValue(value) {
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? null : d;
-}
-
-function formatDate(value) {
-  const d = dateValue(value);
-  return d ? d.toLocaleDateString() : "Unknown";
-}
-
-function numericFields(value,prefix="",output={}) {
-  if (typeof value === "number" && Number.isFinite(value)) {
-    output[prefix || "value"] = value;
-  } else if (typeof value === "string" && value.trim() !== "") {
-    const n = Number(value);
-    if (Number.isFinite(n)) output[prefix || "value"] = n;
-  } else if (Array.isArray(value)) {
-    value.forEach((v,i) =>
-      numericFields(v,`${prefix}[${i}]`,output)
-    );
-  } else if (value && typeof value === "object") {
-    Object.entries(value).forEach(([k,v]) =>
-      numericFields(v,prefix ? `${prefix}.${k}` : k,output)
-    );
-  }
-  return output;
-}
-
-function personResults(id) {
-  return results
-    .filter(r => String(r.participant_id) === String(id))
-    .sort((a,b) =>
-      (dateValue(a.test_date)?.getTime() || 0) -
-      (dateValue(b.test_date)?.getTime() || 0)
-    );
-}
-
-function chartHTML(title,metric,records) {
-  const points = records.map(r => ({
-    date:r.test_date,
-    value:r.values[metric]
-  })).filter(p => Number.isFinite(p.value));
-
-  if (points.length < 2) return "";
-
-  const values = points.map(p => p.value);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const range = max-min || 1;
-
-  const W=650,H=210,L=45,R=20,T=20,B=40;
-
-  const x=i => L+i*(W-L-R)/Math.max(1,points.length-1);
-  const y=v => T+(max-v)/range*(H-T-B);
-
-  const path = points.map((p,i) =>
-    `${i===0?"M":"L"} ${x(i)} ${y(p.value)}`
-  ).join(" ");
-
-  const dots = points.map((p,i) =>
-    `<circle class="chart-dot" cx="${x(i)}" cy="${y(p.value)}" r="4">
-      <title>${escapeHTML(formatDate(p.date))}: ${p.value}</title>
-    </circle>`
-  ).join("");
-
-  return `
-  <div class="card">
-    <h3>${escapeHTML(title)} — ${escapeHTML(metric)}</h3>
-    <div class="chart">
-      <svg viewBox="0 0 ${W} ${H}">
-        <line class="chart-grid" x1="${L}" y1="${T}" x2="${W-R}" y2="${T}"/>
-        <line class="chart-grid" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"/>
-        <path class="chart-line" d="${path}"/>
-        ${dots}
-        <text class="chart-label" x="${L}" y="${H-12}">
-          ${escapeHTML(formatDate(points[0].date))}
-        </text>
-        <text class="chart-label" x="${W-R}" y="${H-12}" text-anchor="end">
-          ${escapeHTML(formatDate(points[points.length-1].date))}
-        </text>
-      </svg>
-    </div>
-    <p class="small">First: ${values[0]} · Latest: ${values[values.length-1]}</p>
-  </div>`;
-}
-
-function analyse(person) {
-  const rows = personResults(person.id);
-
-  document.getElementById("participant-summary").innerHTML =
-    `<p><strong>Participant ${escapeHTML(person.participant_number ?? "—")}</strong></p>
-    <p>${rows.length} recorded sessions</p>
-    <p>Research record created: ${escapeHTML(formatDate(person.created_at))}</p>`;
-
-  const table = document.getElementById("results-table");
-  const charts = document.getElementById("charts");
-  const report = document.getElementById("report");
-  const quality = document.getElementById("quality");
-
-  if (!rows.length) {
-    table.innerHTML = "<p>No results recorded.</p>";
-    charts.textContent = "No chart data available.";
-    report.textContent = "No sessions available to analyse.";
-    quality.textContent = "No records available.";
-    return;
-  }
-
-  let html = `<table><thead><tr>
-    <th>Date</th><th>Test</th><th>Measurements</th>
-    </tr></thead><tbody>`;
-
-  let chartOutput = "";
-  let reportLines = [];
-  let qualityLines = [];
-
-  TESTS.forEach(([key,title]) => {
-    const records = rows
-      .filter(r => r[key] != null)
-      .map(r => ({
-        date:r.test_date,
-        values:numericFields(r[key])
-      }));
-
-    if (!records.length) {
-      reportLines.push(`${title}: no recorded results.`);
-      return;
+    if (typeof value === "object") {
+        return JSON.stringify(value);
     }
 
-    reportLines.push(`${title}: ${records.length} recorded sessions.`);
-
-    records.forEach(r => {
-      const fields = Object.entries(r.values)
-        .map(([k,v]) => `${escapeHTML(k)}: ${escapeHTML(v)}`)
-        .join("<br>");
-
-      html += `<tr>
-        <td>${escapeHTML(formatDate(r.date))}</td>
-        <td>${escapeHTML(title)}</td>
-        <td>${fields || "No numeric measurements"}</td>
-      </tr>`;
-    });
-
-    const counts = {};
-    records.forEach(r => Object.keys(r.values).forEach(k => {
-      counts[k] = (counts[k] || 0) + 1;
-    }));
-
-    Object.entries(counts).forEach(([metric,count]) => {
-      if (count >= 2) {
-        chartOutput += chartHTML(title,metric,
-          records.filter(r => Number.isFinite(r.values[metric]))
-        );
-      }
-    });
-
-    qualityLines.push(
-      `${title}: ${records.filter(r => Object.keys(r.values).length).length} sessions with numeric data out of ${records.length}.`
-    );
-  });
-
-  html += "</tbody></table>";
-  table.innerHTML = html;
-
-  charts.innerHTML = chartOutput ||
-    "<p>No repeated numeric fields available for charting.</p>";
-
-  report.textContent =
-    `RESEARCH SUMMARY\n\nParticipant ${person.participant_number ?? "—"}\n` +
-    `Recorded sessions: ${rows.length}\n\n` +
-    reportLines.join("\n") +
-    `\n\nINTERPRETATION\n` +
-    `This is a descriptive summary of stored data, not a diagnosis or ` +
-    `evidence of clinical decline. Changes must be reviewed against the ` +
-    `original scoring definitions, test conditions, missing data and ` +
-    `measurement reliability. A single unusual result should not be ` +
-    `treated as a sustained change.`;
-
-  quality.textContent = qualityLines.join("\n") ||
-    "No numeric measurements could be extracted.";
+    return String(value);
 }
 
-function populateParticipants() {
-  const select = document.getElementById("participant-select");
+function getDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? "—" : date.toLocaleString();
+}
 
-  select.innerHTML =
-    '<option value="">Choose a participant...</option>';
-
-  participants.forEach(person => {
-    const option = document.createElement("option");
-    option.value = person.id;
-    option.textContent =
-      `Participant ${person.participant_number ?? "—"}`;
-    select.appendChild(option);
-  });
-
-  select.onchange = () => {
-    const person = participants.find(
-      p => String(p.id) === select.value
-    );
-    if (person) analyse(person);
-  };
+function getParticipantId(result) {
+    return String(result.participant_id);
 }
 
 async function loadData() {
-  showStatus("Loading researcher data...");
 
-  const refresh = document.getElementById("refresh");
-  refresh.disabled = true;
+    if (!token || !researcherId) {
+        showStatus(
+            "Researcher session missing.\n\nToken found: " + Boolean(token) +
+            "\nResearcher ID found: " + Boolean(researcherId) +
+            "\n\nPlease sign in again. This page will not automatically redirect."
+        , true);
+        return;
+    }
 
-  try {
-    const response = await fetch(
-      `${URL}/functions/v1/sign-in-system`,
-      {
-        method:"POST",
-        headers:{
-          "Content-Type":"application/json",
-          "apikey":KEY,
-          "Authorization":`Bearer ${token}`
-        },
-        body:JSON.stringify({action:"researcher-data"})
-      }
-    );
+    showStatus("Researcher session found. Loading research data...");
 
-    const responseText = await response.text();
-
-    let data;
     try {
-      data = JSON.parse(responseText);
-    } catch {
-      throw new Error(
-        `Server returned an unexpected response (HTTP ${response.status}).`
-      );
+
+        const response = await fetch(
+            SUPABASE_URL + "/functions/v1/sign-in-system",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    action: "researcher-data"
+                })
+            }
+        );
+
+        const rawResponse = await response.text();
+
+        let data;
+
+        try {
+            data = JSON.parse(rawResponse);
+        } catch {
+            throw new Error(
+                "The server did not return valid JSON.\nHTTP status: " +
+                response.status + "\nResponse: " + rawResponse.substring(0,1000)
+            );
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                "Server error: HTTP " + response.status +
+                "\n" + (data.error || data.message || rawResponse)
+            );
+        }
+
+        if (data.success === false) {
+            throw new Error(data.error || data.message || "The server reported a failure.");
+        }
+
+        if (!Array.isArray(data.participants) || !Array.isArray(data.results)) {
+            throw new Error(
+                "The server responded, but the expected participant/results data was missing.\n\n" +
+                "Response received:\n" + JSON.stringify(data).substring(0,1500)
+            );
+        }
+
+        participants = data.participants;
+        results = data.results;
+
+        document.getElementById("participantCount").textContent =
+            participants.length;
+
+        document.getElementById("testCount").textContent =
+            data.total_tests ?? results.length;
+
+        const latest = results
+            .map(r => r.test_date)
+            .filter(Boolean)
+            .sort()
+            .pop();
+
+        document.getElementById("lastTest").textContent =
+            latest ? new Date(latest).toLocaleDateString() : "—";
+
+        const select = document.getElementById("participantSelect");
+
+        select.innerHTML = '<option value="">Select a participant</option>';
+
+        participants.forEach(p => {
+            const option = document.createElement("option");
+            option.value = p.id;
+            option.textContent = "Participant " + p.participant_number;
+            select.appendChild(option);
+        });
+
+        select.onchange = showParticipant;
+
+        dashboard.classList.remove("hidden");
+        showStatus("Research data loaded successfully.");
+
+    } catch (error) {
+        showStatus(
+            "Could not load the research dashboard.\n\n" +
+            error.message +
+            "\n\nYour login session has NOT been deleted. Please share this error."
+        , true);
+    }
+}
+
+function showParticipant() {
+
+    const selected = document.getElementById("participantSelect").value;
+
+    if (!selected) {
+        document.getElementById("resultsTable").innerHTML =
+            '<tr><td colspan="5">Select a participant.</td></tr>';
+        document.getElementById("participantInfo").textContent = "";
+        document.getElementById("report").textContent =
+            "Select a participant to view their research summary.";
+        return;
     }
 
-    // IMPORTANT: Do not log out automatically if data access fails.
-    if (!response.ok || data.success === false) {
-      throw new Error(
-        data.error ||
-        data.message ||
-        `Research data request failed (HTTP ${response.status}).`
-      );
+    const participant = participants.find(p => String(p.id) === String(selected));
+
+    const participantResults = results
+        .filter(r => getParticipantId(r) === String(selected))
+        .sort((a,b) => new Date(a.test_date) - new Date(b.test_date));
+
+    document.getElementById("participantInfo").textContent =
+        "Participant " + (participant?.participant_number ?? "—") +
+        " | Tests recorded: " + participantResults.length;
+
+    const table = document.getElementById("resultsTable");
+
+    if (!participantResults.length) {
+        table.innerHTML = '<tr><td colspan="5">No tests recorded.</td></tr>';
+    } else {
+        table.innerHTML = participantResults.map(r => `
+            <tr>
+                <td>${getDate(r.test_date)}</td>
+                <td>${displayValue(r.target_tapping)}</td>
+                <td>${displayValue(r.reaction_time)}</td>
+                <td>${displayValue(r.alternating_taps)}</td>
+                <td>${displayValue(r.moving_target)}</td>
+            </tr>
+        `).join("");
     }
 
-    if (!Array.isArray(data.participants) ||
-        !Array.isArray(data.results)) {
-      throw new Error(
-        "The server response is missing participants or results. Check the researcher-data response format."
-      );
-    }
+    document.getElementById("report").textContent =
+        "Participant " + (participant?.participant_number ?? "—") +
+        " has " + participantResults.length +
+        " recorded test sessions. Review the results over time to identify " +
+        "patterns that may warrant further research review. These results " +
+        "are not a diagnosis or clinical assessment.";
 
-    participants = data.participants;
-    results = data.results;
-
-    document.getElementById("participants-count").textContent =
-      data.total_participants ?? participants.length;
-
-    document.getElementById("tests-count").textContent =
-      data.total_tests ?? results.length;
-
-    document.getElementById("active-count").textContent =
-      new Set(results.map(r => String(r.participant_id))).size;
-
-    const latest = results
-      .map(r => dateValue(r.test_date))
-      .filter(Boolean)
-      .sort((a,b) => b-a)[0];
-
-    document.getElementById("latest-date").textContent =
-      latest ? latest.toLocaleDateString() : "No tests";
-
-    populateParticipants();
-
-    showStatus(
-      `Connected successfully. ${participants.length} participants and ${results.length} test records loaded.`
-    );
-
-  } catch(error) {
-    console.error("Research dashboard:",error);
-    showStatus(
-      error.message || "Unable to load research data.",
-      true
-    );
-  } finally {
-    refresh.disabled = false;
-  }
+    document.getElementById("quality").textContent =
+        participantResults.length +
+        " test sessions available. Check for missing results, inconsistent " +
+        "test records and unusual variation before drawing conclusions.";
 }
 
 loadData();
-
-})();
 </script>
 
 </body>
 </html>
+
