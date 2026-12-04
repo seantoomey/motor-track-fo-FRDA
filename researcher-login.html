@@ -16,9 +16,7 @@
   --muted: #aaa8c8;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -73,10 +71,7 @@ main {
   margin-bottom: 22px;
 }
 
-h1 {
-  font-size: 28px;
-  margin: 0 0 10px;
-}
+h1 { font-size: 28px; margin: 0 0 10px; }
 
 .description {
   color: var(--muted);
@@ -102,9 +97,7 @@ input {
   outline: none;
 }
 
-input:focus {
-  border-color: var(--purple);
-}
+input:focus { border-color: var(--purple); }
 
 button {
   width: 100%;
@@ -119,12 +112,9 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+button:disabled { opacity: 0.6; cursor: wait; }
 
-#error {
+#status {
   display: none;
   margin-top: 18px;
   padding: 12px;
@@ -153,9 +143,7 @@ footer {
 
 <main>
   <section class="login-card">
-
     <div class="icon">🔬</div>
-
     <h1>Researcher Login</h1>
 
     <p class="description">
@@ -164,144 +152,143 @@ footer {
     </p>
 
     <form id="researcher-form">
-
       <label for="email">Researcher email</label>
-      <input
-        id="email"
-        type="email"
+      <input id="email" type="email"
         placeholder="Enter your researcher email"
-        autocomplete="username"
-        required
-      >
+        autocomplete="username" required>
 
       <label for="password">Password</label>
-      <input
-        id="password"
-        type="password"
+      <input id="password" type="password"
         placeholder="Enter your password"
-        autocomplete="current-password"
-        required
-      >
+        autocomplete="current-password" required>
 
       <button id="login-button" type="submit">
         Sign in securely
       </button>
 
-      <div id="error" role="alert"></div>
-
+      <div id="status" role="alert"></div>
     </form>
-
   </section>
 </main>
 
-<footer>
-  MotorMonitor Research Portal
-</footer>
+<footer>MotorMonitor Research Portal</footer>
 
 <script>
-const SUPABASE_URL =
-  "https://lihamiyfzlvfmmpcorlb.supabase.co";
+(() => {
+  const SUPABASE_URL =
+    "https://lihamiyfzlvfmmpcorlb.supabase.co";
 
-const SUPABASE_KEY =
-  "sb_publishable_6FLGvBrAmvQP9F6SbpFA_bzGdr8kd";
+  const SUPABASE_KEY =
+    "sb_publishable_6FLGvBrAmvQP9F6SbpFA_bzGdr8kd";
 
-const form = document.getElementById("researcher-form");
-const button = document.getElementById("login-button");
-const errorBox = document.getElementById("error");
+  const form = document.getElementById("researcher-form");
+  const button = document.getElementById("login-button");
+  const status = document.getElementById("status");
 
-// Clear any previous researcher session.
-sessionStorage.removeItem("motorMonitorResearcherToken");
-sessionStorage.removeItem("motorMonitorResearcherRefreshToken");
-sessionStorage.removeItem("motorMonitorResearcherId");
+  function showStatus(message) {
+    status.textContent = message;
+    status.style.display = "block";
+  }
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
-  errorBox.style.display = "none";
-  errorBox.textContent = "";
-
-  button.disabled = true;
-  button.textContent = "Signing in...";
-
-  try {
-    const response = await fetch(
-      `${SUPABASE_URL}/functions/v1/sign-in-system`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`
-        },
-        body: JSON.stringify({
-          action: "researcher-login",
-          email,
-          password
-        })
-      }
-    );
-
-    const responseText = await response.text();
-
-    let data;
+    status.style.display = "block";
+    status.textContent = "Connecting to MotorMonitor...";
+    button.disabled = true;
+    button.textContent = "Signing in...";
 
     try {
-      data = JSON.parse(responseText);
-    } catch {
-      throw new Error(
-        `The server returned an unexpected response (HTTP ${response.status}).`
-      );
-    }
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
 
-    if (!response.ok || !data.success) {
-      throw new Error(
-        data.error ||
-        data.message ||
-        `Login failed. HTTP status: ${response.status}`
-      );
-    }
+      let response;
 
-    if (!data.access_token || !data.user_id) {
-      throw new Error(
-        "Login response is missing the researcher session details."
-      );
-    }
+      try {
+        response = await fetch(
+          `${SUPABASE_URL}/functions/v1/sign-in-system`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_KEY,
+              "Authorization": `Bearer ${SUPABASE_KEY}`
+            },
+            body: JSON.stringify({
+              action: "researcher-login",
+              email,
+              password
+            }),
+            signal: controller.signal
+          }
+        );
+      } finally {
+        clearTimeout(timeout);
+      }
 
-    sessionStorage.setItem(
-      "motorMonitorResearcherToken",
-      data.access_token
-    );
+      const responseText = await response.text();
 
-    if (data.refresh_token) {
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        throw new Error(
+          `Unexpected server response (HTTP ${response.status}).`
+        );
+      }
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.error ||
+          data.message ||
+          `Login request failed (HTTP ${response.status}).`
+        );
+      }
+
+      if (!data.access_token || !data.user_id) {
+        throw new Error("The server did not return a complete login session.");
+      }
+
       sessionStorage.setItem(
-        "motorMonitorResearcherRefreshToken",
-        data.refresh_token
+        "motorMonitorResearcherToken",
+        data.access_token
       );
+
+      if (data.refresh_token) {
+        sessionStorage.setItem(
+          "motorMonitorResearcherRefreshToken",
+          data.refresh_token
+        );
+      }
+
+      sessionStorage.setItem(
+        "motorMonitorResearcherId",
+        data.user_id
+      );
+
+      showStatus("Login successful. Opening research dashboard...");
+
+      window.location.href = "researcher.html";
+
+    } catch (error) {
+      console.error("Researcher login:", error);
+
+      if (error.name === "AbortError") {
+        showStatus("The server took too long to respond. Please try again.");
+      } else if (error instanceof TypeError) {
+        showStatus("Could not connect to the server. Check your internet connection or the Edge Function deployment.");
+      } else {
+        showStatus(error.message || "Something went wrong.");
+      }
+
+      button.disabled = false;
+      button.textContent = "Sign in securely";
     }
-
-    sessionStorage.setItem(
-      "motorMonitorResearcherId",
-      data.user_id
-    );
-
-    window.location.href = "researcher.html";
-
-  } catch (error) {
-    console.error("Researcher login error:", error);
-
-    errorBox.textContent =
-      error.message ||
-      "Unable to sign in. Please try again.";
-
-    errorBox.style.display = "block";
-
-    button.disabled = false;
-    button.textContent = "Sign in securely";
-  }
-});
+  });
+})();
 </script>
 
 </body>
