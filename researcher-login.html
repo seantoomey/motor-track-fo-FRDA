@@ -133,6 +133,7 @@ button:disabled {
   color: #ffabb6;
   font-size: 14px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 footer {
@@ -208,7 +209,7 @@ const form = document.getElementById("researcher-form");
 const button = document.getElementById("login-button");
 const errorBox = document.getElementById("error");
 
-// Remove any previous researcher session.
+// Clear any previous researcher session.
 sessionStorage.removeItem("motorMonitorResearcherToken");
 sessionStorage.removeItem("motorMonitorResearcherRefreshToken");
 sessionStorage.removeItem("motorMonitorResearcherId");
@@ -220,6 +221,8 @@ form.addEventListener("submit", async (event) => {
   const password = document.getElementById("password").value;
 
   errorBox.style.display = "none";
+  errorBox.textContent = "";
+
   button.disabled = true;
   button.textContent = "Signing in...";
 
@@ -241,12 +244,30 @@ form.addEventListener("submit", async (event) => {
       }
     );
 
-    const data = await response.json();
+    const responseText = await response.text();
 
-    if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(errorText || `Login failed (${response.status})`);
-}
+    let data;
+
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      throw new Error(
+        `The server returned an unexpected response (HTTP ${response.status}).`
+      );
+    }
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.error ||
+        data.message ||
+        `Login failed. HTTP status: ${response.status}`
+      );
+    }
+
+    if (!data.access_token || !data.user_id) {
+      throw new Error(
+        "Login response is missing the researcher session details."
+      );
     }
 
     sessionStorage.setItem(
@@ -254,10 +275,12 @@ form.addEventListener("submit", async (event) => {
       data.access_token
     );
 
-    sessionStorage.setItem(
-      "motorMonitorResearcherRefreshToken",
-      data.refresh_token
-    );
+    if (data.refresh_token) {
+      sessionStorage.setItem(
+        "motorMonitorResearcherRefreshToken",
+        data.refresh_token
+      );
+    }
 
     sessionStorage.setItem(
       "motorMonitorResearcherId",
@@ -267,8 +290,11 @@ form.addEventListener("submit", async (event) => {
     window.location.href = "researcher.html";
 
   } catch (error) {
+    console.error("Researcher login error:", error);
+
     errorBox.textContent =
-      error.message || "Unable to sign in. Please try again.";
+      error.message ||
+      "Unable to sign in. Please try again.";
 
     errorBox.style.display = "block";
 
