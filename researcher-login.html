@@ -243,10 +243,10 @@ form.addEventListener("submit", async (event) => {
 
     const data = await response.json();
 
-    if (!response.ok || !data.success) {
-      throw new Error(
-        data.error || "Researcher login failed."
-      );
+    if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(errorText || `Login failed (${response.status})`);
+}
     }
 
     sessionStorage.setItem(
