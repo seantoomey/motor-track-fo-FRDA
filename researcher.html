@@ -1,1 +1,830 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research Dashboard | MotorMonitor</title>
+
+<style>
+:root {
+  --bg: #090d20;
+  --card: rgba(25,31,65,0.94);
+  --purple: #9878ff;
+  --light: #c9baff;
+  --white: #f5f3ff;
+  --muted: #aaa8c8;
+  --border: rgba(152,120,255,0.25);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at top right,#30245e 0%,transparent 40%),
+    linear-gradient(135deg,#090d20,#151633);
+  color: var(--white);
+  font-family: Arial,sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  padding: 22px 6%;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  color: var(--light);
+  font-size: 23px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+button, select {
+  font: inherit;
+}
+
+button {
+  background: linear-gradient(100deg,#8060ed,#a184ff);
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #25264d;
+  border: 1px solid var(--border);
+}
+
+main {
+  width: 92%;
+  max-width: 1250px;
+  margin: 35px auto;
+}
+
+.eyebrow {
+  color: var(--light);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+h1 { margin: 8px 0; font-size: 32px; }
+h2 { font-size: 19px; margin-top: 0; }
+
+.subtitle {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 16px;
+  margin: 28px 0;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 22px;
+  margin-bottom: 20px;
+  min-width: 0;
+}
+
+.stat-number {
+  font-size: 32px;
+  font-weight: bold;
+  color: var(--light);
+  margin: 12px 0 5px;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+select {
+  background: #10152e;
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px;
+  min-width: 220px;
+}
+
+.status {
+  padding: 13px;
+  border-radius: 9px;
+  margin: 15px 0;
+  background: rgba(152,120,255,.12);
+  color: var(--light);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.status.error {
+  background: rgba(255,80,100,.12);
+  color: #ffabb6;
+}
+
+.muted { color: var(--muted); }
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+
+th,td {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+th { color: var(--light); }
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #ddd5ff;
+  font-size: 12px;
+  background: #10152e;
+  padding: 13px;
+  border-radius: 8px;
+  max-height: 250px;
+  overflow: auto;
+}
+
+.chart {
+  width: 100%;
+  overflow: hidden;
+  margin-top: 15px;
+}
+
+.chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart-line {
+  fill: none;
+  stroke: #a184ff;
+  stroke-width: 3;
+}
+
+.chart-dot { fill: #c9baff; }
+
+.chart-grid {
+  stroke: rgba(201,186,255,.18);
+  stroke-width: 1;
+}
+
+.chart-label {
+  fill: #aaa8c8;
+  font-size: 11px;
+}
+
+.report {
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px;
+  font-size: 13px;
+}
+
+@media(max-width:750px) {
+  .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  h1 { font-size: 26px; }
+}
+
+@media(max-width:420px) {
+  .grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .card { padding: 15px; }
+  .stat-number { font-size: 26px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">MotorMonitor</a>
+
+  <div class="header-actions">
+    <button class="secondary" id="refresh-button">Refresh data</button>
+    <button class="secondary" id="logout-button">Log out</button>
+  </div>
+</header>
+
+<main>
+
+  <div class="eyebrow">Private researcher portal</div>
+  <h1>Research Dashboard</h1>
+  <p class="subtitle">
+    Explore participant test data, historical patterns and
+    potential changes in motor performance.
+  </p>
+
+  <div id="status" class="status">
+    Connecting to the research database...
+  </div>
+
+  <section class="grid">
+    <div class="card">
+      <div class="stat-label">Total participants</div>
+      <div class="stat-number" id="participant-count">—</div>
+    </div>
+
+    <div class="card">
+      <div class="stat-label">Tests completed</div>
+      <div class="stat-number" id="test-count">—</div>
+    </div>
+
+    <div class="card">
+      <div class="stat-label">Participants with results</div>
+      <div class="stat-number" id="active-count">—</div>
+    </div>
+
+    <div class="card">
+      <div class="stat-label">Latest test date</div>
+      <div class="stat-number" id="latest-date"
+           style="font-size:19px">—</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Participant analysis</h2>
+
+    <p class="muted">
+      Select a participant to inspect their own historical results.
+      Participants are identified by research number.
+    </p>
+
+    <div class="toolbar">
+      <select id="participant-select">
+        <option value="">Loading participants...</option>
+      </select>
+    </div>
+
+    <div id="participant-summary" class="muted">
+      Select a participant to begin.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Historical test results</h2>
+    <p class="small">
+      Numeric values are extracted from stored test data. Their
+      meaning and units depend on the original test implementation.
+    </p>
+    <div id="results-table" class="table-wrap">
+      <p class="muted">No participant selected.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Performance trends</h2>
+    <p class="small">
+      Charts show repeated numeric measurements with matching
+      data fields. They do not establish clinical decline.
+    </p>
+    <div id="charts">
+      <p class="muted">Select a participant to view trends.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Research review report</h2>
+    <p class="small">
+      This is a descriptive summary generated from the available
+      stored data. It is not an AI diagnosis or clinical assessment.
+    </p>
+    <div id="research-report" class="report muted">
+      Select a participant to generate a report.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Data quality and limitations</h2>
+    <div id="data-quality" class="muted">
+      Data quality information will appear here.
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  MotorMonitor Research Portal · Private Research Access
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const SUPABASE_URL =
+    "https://lihamiyfzlvfmmpcorlb.supabase.co";
+
+  const SUPABASE_KEY =
+    "sb_publishable_6FLGvBrAmvQP9F6SbpFA_bzGdr8kd";
+
+  const token =
+    sessionStorage.getItem("motorMonitorResearcherToken");
+
+  const researcherId =
+    sessionStorage.getItem("motorMonitorResearcherId");
+
+  const statusBox = document.getElementById("status");
+
+  let participants = [];
+  let results = [];
+
+  const TESTS = [
+    ["target_tapping", "Target Tapping"],
+    ["reaction_time", "Reaction Time"],
+    ["alternating_taps", "Alternating Taps"],
+    ["moving_target", "Moving Target"]
+  ];
+
+  function status(message, error = false) {
+    statusBox.textContent = message;
+    statusBox.className = error
+      ? "status error"
+      : "status";
+  }
+
+  function logout() {
+    sessionStorage.removeItem("motorMonitorResearcherToken");
+    sessionStorage.removeItem("motorMonitorResearcherRefreshToken");
+    sessionStorage.removeItem("motorMonitorResearcherId");
+
+    window.location.href = "researcher-login.html";
+  }
+
+  if (!token || !researcherId) {
+    window.location.replace("researcher-login.html");
+    return;
+  }
+
+  document.getElementById("logout-button")
+    .addEventListener("click", logout);
+
+  document.getElementById("refresh-button")
+    .addEventListener("click", loadData);
+
+  function safeDate(value) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function formatDate(value) {
+    const date = safeDate(value);
+    return date
+      ? date.toLocaleDateString()
+      : "Unknown";
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function getParticipantLabel(person) {
+    return person.participant_number != null
+      ? `Participant ${person.participant_number}`
+      : "Participant";
+  }
+
+  function getNumericFields(value, prefix = "", output = {}) {
+    if (typeof value === "number" && Number.isFinite(value)) {
+      output[prefix || "value"] = value;
+      return output;
+    }
+
+    if (typeof value === "string" && value.trim() !== "") {
+      const number = Number(value);
+
+      if (Number.isFinite(number)) {
+        output[prefix || "value"] = number;
+      }
+
+      return output;
+    }
+
+    if (Array.isArray(value)) {
+      value.forEach((item, index) => {
+        getNumericFields(item, `${prefix}[${index}]`, output);
+      });
+
+      return output;
+    }
+
+    if (value && typeof value === "object") {
+      Object.entries(value).forEach(([key, item]) => {
+        const path = prefix ? `${prefix}.${key}` : key;
+        getNumericFields(item, path, output);
+      });
+    }
+
+    return output;
+  }
+
+  function getParticipantResults(participantId) {
+    return results
+      .filter(result =>
+        String(result.participant_id) === String(participantId)
+      )
+      .sort((a, b) => {
+        const dateA = safeDate(a.test_date)?.getTime() || 0;
+        const dateB = safeDate(b.test_date)?.getTime() || 0;
+        return dateA - dateB;
+      });
+  }
+
+  function getTestRecords(personResults, testKey) {
+    return personResults
+      .filter(result => result[testKey] != null)
+      .map(result => ({
+        date: result.test_date,
+        values: getNumericFields(result[testKey]),
+        raw: result[testKey]
+      }));
+  }
+
+  function makeChart(title, metric, records) {
+    const points = records
+      .map(record => ({
+        date: record.date,
+        value: record.values[metric]
+      }))
+      .filter(point => Number.isFinite(point.value));
+
+    if (points.length < 2) {
+      return `
+        <div class="card">
+          <h3>${escapeHTML(title)} — ${escapeHTML(metric)}</h3>
+          <p class="muted">
+            Not enough matching measurements to draw a trend.
+          </p>
+        </div>`;
+    }
+
+    const values = points.map(point => point.value);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const range = max - min || 1;
+
+    const width = 650;
+    const height = 220;
+    const left = 45;
+    const right = 20;
+    const top = 20;
+    const bottom = 40;
+
+    const x = index =>
+      left + index * (width - left - right) /
+      Math.max(1, points.length - 1);
+
+    const y = value =>
+      top + (max - value) / range *
+      (height - top - bottom);
+
+    const path = points.map((point, index) =>
+      `${index === 0 ? "M" : "L"} ${x(index)} ${y(point.value)}`
+    ).join(" ");
+
+    const dots = points.map((point, index) =>
+      `<circle class="chart-dot" cx="${x(index)}"
+        cy="${y(point.value)}" r="4">
+        <title>${escapeHTML(formatDate(point.date))}: ${point.value}</title>
+      </circle>`
+    ).join("");
+
+    return `
+      <div class="card">
+        <h3>${escapeHTML(title)}</h3>
+        <p class="small">
+          Field: ${escapeHTML(metric)} ·
+          ${points.length} measurements
+        </p>
+        <div class="chart">
+          <svg viewBox="0 0 ${width} ${height}"
+               role="img"
+               aria-label="${escapeHTML(title)} trend chart">
+            <line class="chart-grid"
+              x1="${left}" y1="${top}"
+              x2="${width-right}" y2="${top}"/>
+            <line class="chart-grid"
+              x1="${left}" y1="${height-bottom}"
+              x2="${width-right}" y2="${height-bottom}"/>
+            <path class="chart-line" d="${path}"/>
+            ${dots}
+            <text class="chart-label"
+              x="${left}" y="${height-12}">
+              ${escapeHTML(formatDate(points[0].date))}
+            </text>
+            <text class="chart-label"
+              x="${width-right}" y="${height-12}"
+              text-anchor="end">
+              ${escapeHTML(formatDate(points[points.length-1].date))}
+            </text>
+          </svg>
+        </div>
+        <p class="small">
+          First value: ${values[0]} ·
+          Latest value: ${values[values.length-1]}
+        </p>
+      </div>`;
+  }
+
+  function analyse(person) {
+    const personResults = getParticipantResults(person.id);
+
+    document.getElementById("participant-summary").innerHTML = `
+      <p><strong>${escapeHTML(getParticipantLabel(person))}</strong></p>
+      <p>${personResults.length} recorded test sessions</p>
+      <p>Research record created: ${escapeHTML(formatDate(person.created_at))}</p>
+    `;
+
+    const table = document.getElementById("results-table");
+    const charts = document.getElementById("charts");
+    const report = document.getElementById("research-report");
+    const quality = document.getElementById("data-quality");
+
+    if (!personResults.length) {
+      table.innerHTML = "<p>No results recorded for this participant.</p>";
+      charts.innerHTML = "<p>No data available for charts.</p>";
+      report.textContent = "There are no recorded sessions to analyse.";
+      quality.textContent = "No test records are available.";
+      return;
+    }
+
+    let tableHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Test</th>
+            <th>Stored measurements</th>
+          </tr>
+        </thead>
+        <tbody>`;
+
+    let chartHTML = "";
+    let reportLines = [];
+    let qualityLines = [];
+
+    TESTS.forEach(([key, title]) => {
+      const records = getTestRecords(personResults, key);
+
+      if (!records.length) {
+        reportLines.push(`${title}: no recorded results.`);
+        return;
+      }
+
+      reportLines.push(`${title}: ${records.length} recorded sessions.`);
+
+      records.forEach(record => {
+        const values = Object.entries(record.values);
+
+        tableHTML += `
+          <tr>
+            <td>${escapeHTML(formatDate(record.date))}</td>
+            <td>${escapeHTML(title)}</td>
+            <td>
+              ${values.length
+                ? values.map(([name, value]) =>
+                    `${escapeHTML(name)}: ${escapeHTML(value)}`
+                  ).join("<br>")
+                : "No numeric measurements found"}
+            </td>
+          </tr>`;
+      });
+
+      const metricCounts = {};
+
+      records.forEach(record => {
+        Object.keys(record.values).forEach(metric => {
+          metricCounts[metric] = (metricCounts[metric] || 0) + 1;
+        });
+      });
+
+      const chartMetrics = Object.entries(metricCounts)
+        .filter(([, count]) => count >= 2)
+        .map(([metric]) => metric);
+
+      chartMetrics.forEach(metric => {
+        chartHTML += makeChart(
+          title,
+          metric,
+          records.filter(record =>
+            Number.isFinite(record.values[metric])
+          )
+        );
+      });
+
+      const completeCount = records.filter(record =>
+        Object.keys(record.values).length > 0
+      ).length;
+
+      qualityLines.push(
+        `${title}: ${completeCount} sessions with numeric measurements out of ${records.length} recorded sessions.`
+      );
+    });
+
+    tableHTML += "</tbody></table>";
+    table.innerHTML = tableHTML;
+
+    charts.innerHTML = chartHTML ||
+      "<p>No repeated matching numeric fields were found for charting.</p>";
+
+    report.textContent =
+      `RESEARCH SUMMARY\n\n` +
+      `${getParticipantLabel(person)}\n` +
+      `Total recorded sessions: ${personResults.length}\n\n` +
+      reportLines.join("\n") +
+      `\n\nINTERPRETATION\n` +
+      `This report describes the available stored records only. ` +
+      `It does not establish a decline, diagnose a condition, or ` +
+      `identify the cause of any performance change. Numeric fields ` +
+      `must be checked against the original test scoring definitions ` +
+      `before interpreting their direction or clinical meaning.\n\n` +
+      `Further review should consider test conditions, missing data, ` +
+      `practice effects, device consistency and measurement reliability.`;
+
+    quality.textContent = qualityLines.length
+      ? qualityLines.join("\n")
+      : "No numeric measurements could be extracted.";
+  }
+
+  function populateParticipants() {
+    const select = document.getElementById("participant-select");
+
+    select.innerHTML =
+      '<option value="">Choose a participant...</option>';
+
+    participants.forEach(person => {
+      const option = document.createElement("option");
+      option.value = person.id;
+      option.textContent = getParticipantLabel(person);
+      select.appendChild(option);
+    });
+
+    select.addEventListener("change", () => {
+      const person = participants.find(
+        item => String(item.id) === select.value
+      );
+
+      if (person) {
+        analyse(person);
+      }
+    });
+  }
+
+  async function loadData() {
+    status("Loading researcher data...");
+    document.getElementById("refresh-button").disabled = true;
+
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/sign-in-system`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            action: "researcher-data"
+          })
+        }
+      );
+
+      const text = await response.text();
+
+      let data;
+
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(
+          `Unexpected server response (HTTP ${response.status}).`
+        );
+      }
+
+      if (!response.ok || !data.success) {
+        if (response.status === 401 || response.status === 403) {
+          logout();
+          return;
+        }
+
+        throw new Error(
+          data.error || data.message ||
+          `Unable to load research data (HTTP ${response.status}).`
+        );
+      }
+
+      participants = Array.isArray(data.participants)
+        ? data.participants
+        : [];
+
+      results = Array.isArray(data.results)
+        ? data.results
+        : [];
+
+      document.getElementById("participant-count").textContent =
+        data.total_participants ?? participants.length;
+
+      document.getElementById("test-count").textContent =
+        data.total_tests ?? results.length;
+
+      const activeIds = new Set(
+        results.map(result => String(result.participant_id))
+      );
+
+      document.getElementById("active-count").textContent =
+        activeIds.size;
+
+      const latest = results
+        .map(result => safeDate(result.test_date))
+        .filter(Boolean)
+        .sort((a,b) => b - a)[0];
+
+      document.getElementById("latest-date").textContent =
+        latest ? latest.toLocaleDateString() : "No tests";
+
+      populateParticipants();
+
+      status(
+        `Research data loaded successfully. ${participants.length} participants and ${results.length} test records found.`
+      );
+
+    } catch (error) {
+      console.error("Research dashboard error:", error);
+
+      status(
+        error.message || "Unable to load research data.",
+        true
+      );
+    } finally {
+      document.getElementById("refresh-button").disabled = false;
+    }
+  }
+
+  loadData();
+})();
+</script>
+
+</body>
+</html>
+
