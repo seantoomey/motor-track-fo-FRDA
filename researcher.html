@@ -5,157 +5,295 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MotorMonitor | Research Dashboard</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d20;color:#f4f1ff;font-family:Arial,sans-serif;padding:25px}
-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+
+body{
+    margin:0;
+    background:#090d20;
+    color:#f4f1ff;
+    font-family:Arial,sans-serif;
+    padding:25px;
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+}
+
 h1{color:#c9baff;margin-bottom:5px}
 h2{color:#c9baff}
 p{color:#c4c0dc}
-button,select{background:#30275c;color:white;border:1px solid #8068c9;padding:12px 17px;border-radius:9px;cursor:pointer}
+
+button,select{
+    background:#30275c;
+    color:white;
+    border:1px solid #8068c9;
+    padding:12px 17px;
+    border-radius:9px;
+    cursor:pointer;
+}
+
 button:hover{background:#493b7d}
-.card{background:#191f41;border:1px solid #44386f;border-radius:14px;padding:20px;margin-top:20px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
-.stat{background:#252b52;padding:20px;border-radius:12px}
-.stat strong{display:block;font-size:30px;color:#c9baff;margin-top:10px}
-#status{padding:15px;background:#252b52;border-radius:10px;margin-top:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.card{
+    background:#191f41;
+    border:1px solid #44386f;
+    border-radius:14px;
+    padding:20px;
+    margin-top:20px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:15px;
+}
+
+.stat{
+    background:#252b52;
+    padding:20px;
+    border-radius:12px;
+}
+
+.stat strong{
+    display:block;
+    font-size:30px;
+    color:#c9baff;
+    margin-top:10px;
+}
+
+#status{
+    padding:15px;
+    background:#252b52;
+    border-radius:10px;
+    margin-top:20px;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
 .error{color:#ffb4b4}
-table{width:100%;border-collapse:collapse;margin-top:15px;min-width:650px}
-th,td{text-align:left;padding:12px;border-bottom:1px solid #44386f}
-th{color:#c9baff}
+
 .table-wrap{overflow-x:auto}
-canvas{width:100%;max-height:300px}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+    min-width:650px;
+}
+
+th,td{
+    text-align:left;
+    padding:12px;
+    border-bottom:1px solid #44386f;
+    vertical-align:top;
+}
+
+th{color:#c9baff}
+
 .hidden{display:none}
+
+#participantInfo{
+    margin-top:15px;
+    color:#c9baff;
+}
+
 </style>
 </head>
+
 <body>
 
 <header>
-<div>
-<h1>MotorMonitor</h1>
-<p>Researcher dashboard</p>
-</div>
-<button onclick="logout()">Sign out</button>
+    <div>
+        <h1>MotorMonitor</h1>
+        <p>Researcher dashboard</p>
+    </div>
+
+    <button onclick="logout()">Sign out</button>
 </header>
 
 <div id="status">Checking researcher session...</div>
 
 <div id="dashboard" class="hidden">
 
-<div class="stats">
-<div class="stat">Participants<strong id="participantCount">—</strong></div>
-<div class="stat">Total tests<strong id="testCount">—</strong></div>
-<div class="stat">Last test<strong id="lastTest">—</strong></div>
-</div>
+    <div class="stats">
 
-<div class="card">
-<h2>Participant results</h2>
-<select id="participantSelect">
-<option value="">Select a participant</option>
-</select>
-<div id="participantInfo"></div>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Date</th>
-<th>Target tapping</th>
-<th>Reaction time</th>
-<th>Alternating taps</th>
-<th>Moving target</th>
-</tr>
-</thead>
-<tbody id="resultsTable">
-<tr><td colspan="5">Select a participant.</td></tr>
-</tbody>
-</table>
-</div>
-</div>
+        <div class="stat">
+            Participants
+            <strong id="participantCount">—</strong>
+        </div>
 
-<div class="card">
-<h2>Research summary</h2>
-<p id="report">Select a participant to view their research summary.</p>
-</div>
+        <div class="stat">
+            Total tests
+            <strong id="testCount">—</strong>
+        </div>
 
-<div class="card">
-<h2>Data quality</h2>
-<p id="quality">Data quality information will appear here.</p>
-</div>
+        <div class="stat">
+            Last test
+            <strong id="lastTest">—</strong>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h2>Participant results</h2>
+
+        <select id="participantSelect">
+            <option value="">Select a participant</option>
+        </select>
+
+        <div id="participantInfo"></div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Target tapping</th>
+                        <th>Reaction time</th>
+                        <th>Alternating taps</th>
+                        <th>Moving target</th>
+                    </tr>
+                </thead>
+
+                <tbody id="resultsTable">
+                    <tr>
+                        <td colspan="5">Select a participant.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Research summary</h2>
+        <p id="report">
+            Select a participant to view their research summary.
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>Data quality</h2>
+        <p id="quality">
+            Data quality information will appear here.
+        </p>
+    </div>
 
 </div>
 
 <script>
-const SUPABASE_URL = "https://lihamiyfzlvfmmpcorlb.supabase.co";
-const SUPABASE_KEY = ""sb_publishable_6FLGvCfBrAmvQP9F6SbpFA_bzGdr8kd";
 
-const token = sessionStorage.getItem("motorMonitorResearcherToken");
-const researcherId = sessionStorage.getItem("motorMonitorResearcherId");
+const SUPABASE_URL =
+    "https://lihamiyfzlvfmmpcorlb.supabase.co";
 
-const statusBox = document.getElementById("status");
-const dashboard = document.getElementById("dashboard");
+// Check this against your current Supabase publishable key.
+const SUPABASE_KEY =
+    "sb_publishable_6FLGvBrAmvQP9F6SbpFA_bzGdr8kd";
+
+const token =
+    sessionStorage.getItem("motorMonitorResearcherToken");
+
+const researcherId =
+    sessionStorage.getItem("motorMonitorResearcherId");
+
+const statusBox =
+    document.getElementById("status");
+
+const dashboard =
+    document.getElementById("dashboard");
 
 let participants = [];
 let results = [];
 
-function showStatus(message, isError=false) {
+function showStatus(message, isError=false){
+
     statusBox.textContent = message;
-    statusBox.className = isError ? "error" : "";
+
+    statusBox.className =
+        isError ? "error" : "";
+
     statusBox.style.display = "block";
 }
 
-function logout() {
+function logout(){
+
     sessionStorage.removeItem("motorMonitorResearcherToken");
     sessionStorage.removeItem("motorMonitorResearcherRefreshToken");
     sessionStorage.removeItem("motorMonitorResearcherId");
+
     window.location.href = "researcher-login.html";
 }
 
-function displayValue(value) {
-    if (value === null || value === undefined) return "—";
+function getDate(value){
 
-    if (typeof value === "object") {
+    if(!value) return "—";
+
+    const date = new Date(value);
+
+    if(isNaN(date.getTime())) return "—";
+
+    return date.toLocaleString();
+}
+
+function displayValue(value){
+
+    if(value === null || value === undefined){
+        return "—";
+    }
+
+    if(typeof value === "object"){
         return JSON.stringify(value);
     }
 
     return String(value);
 }
 
-function getDate(value) {
-    if (!value) return "—";
-    const date = new Date(value);
-    return isNaN(date.getTime()) ? "—" : date.toLocaleString();
+function addCell(row, value){
+
+    const cell = document.createElement("td");
+
+    cell.textContent = displayValue(value);
+
+    row.appendChild(cell);
 }
 
-function getParticipantId(result) {
-    return String(result.participant_id);
-}
+async function loadData(){
 
-async function loadData() {
+    if(!token || !researcherId){
 
-    if (!token || !researcherId) {
         showStatus(
-            "Researcher session missing.\n\nToken found: " + Boolean(token) +
-            "\nResearcher ID found: " + Boolean(researcherId) +
-            "\n\nPlease sign in again. This page will not automatically redirect."
-        , true);
+            "Researcher session missing.\n\n" +
+            "Token found: " + Boolean(token) + "\n" +
+            "Researcher ID found: " + Boolean(researcherId) +
+            "\n\nPlease sign in again.",
+            true
+        );
+
         return;
     }
 
     showStatus("Researcher session found. Loading research data...");
 
-    try {
+    try{
 
         const response = await fetch(
             SUPABASE_URL + "/functions/v1/sign-in-system",
             {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "apikey": SUPABASE_KEY,
-                    "Authorization": "Bearer " + token
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json",
+                    "apikey":SUPABASE_KEY,
+                    "Authorization":"Bearer " + token
                 },
-                body: JSON.stringify({
-                    action: "researcher-data"
+
+                body:JSON.stringify({
+                    action:"researcher-data"
                 })
             }
         );
@@ -164,40 +302,50 @@ async function loadData() {
 
         let data;
 
-        try {
+        try{
             data = JSON.parse(rawResponse);
-        } catch {
+        }catch{
             throw new Error(
-                "The server did not return valid JSON.\nHTTP status: " +
-                response.status + "\nResponse: " + rawResponse.substring(0,1000)
+                "Invalid server response. HTTP " +
+                response.status + "\n" +
+                rawResponse.substring(0,1000)
             );
         }
 
-        if (!response.ok) {
+        if(!response.ok){
+
             throw new Error(
-                "Server error: HTTP " + response.status +
-                "\n" + (data.error || data.message || rawResponse)
+                "HTTP " + response.status + ": " +
+                (data.error || data.message || rawResponse)
             );
         }
 
-        if (data.success === false) {
-            throw new Error(data.error || data.message || "The server reported a failure.");
+        if(data.success === false){
+
+            throw new Error(
+                data.error || "The server reported an error."
+            );
         }
 
-        if (!Array.isArray(data.participants) || !Array.isArray(data.results)) {
+        if(
+            !Array.isArray(data.participants) ||
+            !Array.isArray(data.results)
+        ){
+
             throw new Error(
-                "The server responded, but the expected participant/results data was missing.\n\n" +
-                "Response received:\n" + JSON.stringify(data).substring(0,1500)
+                "The server response did not contain the expected participant and results lists."
             );
         }
 
         participants = data.participants;
         results = data.results;
 
-        document.getElementById("participantCount").textContent =
-            participants.length;
+        document.getElementById("participantCount")
+            .textContent =
+            data.total_participants ?? participants.length;
 
-        document.getElementById("testCount").textContent =
+        document.getElementById("testCount")
+            .textContent =
             data.total_tests ?? results.length;
 
         const latest = results
@@ -206,89 +354,149 @@ async function loadData() {
             .sort()
             .pop();
 
-        document.getElementById("lastTest").textContent =
+        document.getElementById("lastTest")
+            .textContent =
             latest ? new Date(latest).toLocaleDateString() : "—";
 
-        const select = document.getElementById("participantSelect");
+        const select =
+            document.getElementById("participantSelect");
 
-        select.innerHTML = '<option value="">Select a participant</option>';
+        select.innerHTML =
+            '<option value="">Select a participant</option>';
 
         participants.forEach(p => {
+
             const option = document.createElement("option");
-            option.value = p.id;
-            option.textContent = "Participant " + p.participant_number;
+
+            // The Edge Function returns participant_number.
+            option.value = p.participant_number;
+
+            option.textContent =
+                "Participant " + p.participant_number;
+
             select.appendChild(option);
         });
 
         select.onchange = showParticipant;
 
         dashboard.classList.remove("hidden");
-        showStatus("Research data loaded successfully.");
 
-    } catch (error) {
         showStatus(
-            "Could not load the research dashboard.\n\n" +
+            "Research data loaded successfully."
+        );
+
+    }catch(error){
+
+        showStatus(
+            "Could not load research data.\n\n" +
             error.message +
-            "\n\nYour login session has NOT been deleted. Please share this error."
-        , true);
+            "\n\nYour login session has not been deleted.",
+            true
+        );
     }
 }
 
-function showParticipant() {
+function showParticipant(){
 
-    const selected = document.getElementById("participantSelect").value;
+    const selected =
+        document.getElementById("participantSelect").value;
 
-    if (!selected) {
-        document.getElementById("resultsTable").innerHTML =
+    const table =
+        document.getElementById("resultsTable");
+
+    const info =
+        document.getElementById("participantInfo");
+
+    if(!selected){
+
+        table.innerHTML =
             '<tr><td colspan="5">Select a participant.</td></tr>';
-        document.getElementById("participantInfo").textContent = "";
+
+        info.textContent = "";
+
         document.getElementById("report").textContent =
             "Select a participant to view their research summary.";
+
+        document.getElementById("quality").textContent =
+            "Data quality information will appear here.";
+
         return;
     }
 
-    const participant = participants.find(p => String(p.id) === String(selected));
+    // Match using participant_number, as returned by the function.
+    const participant = participants.find(
+        p => String(p.participant_number) === String(selected)
+    );
 
     const participantResults = results
-        .filter(r => getParticipantId(r) === String(selected))
-        .sort((a,b) => new Date(a.test_date) - new Date(b.test_date));
+        .filter(
+            r => String(r.participant_number) === String(selected)
+        )
+        .sort(
+            (a,b) => new Date(a.test_date) - new Date(b.test_date)
+        );
 
-    document.getElementById("participantInfo").textContent =
-        "Participant " + (participant?.participant_number ?? "—") +
+    info.textContent =
+        "Participant " + selected +
         " | Tests recorded: " + participantResults.length;
 
-    const table = document.getElementById("resultsTable");
+    table.replaceChildren();
 
-    if (!participantResults.length) {
-        table.innerHTML = '<tr><td colspan="5">No tests recorded.</td></tr>';
-    } else {
-        table.innerHTML = participantResults.map(r => `
-            <tr>
-                <td>${getDate(r.test_date)}</td>
-                <td>${displayValue(r.target_tapping)}</td>
-                <td>${displayValue(r.reaction_time)}</td>
-                <td>${displayValue(r.alternating_taps)}</td>
-                <td>${displayValue(r.moving_target)}</td>
-            </tr>
-        `).join("");
+    if(participantResults.length === 0){
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 5;
+        cell.textContent = "No tests recorded.";
+
+        row.appendChild(cell);
+        table.appendChild(row);
+
+    }else{
+
+        participantResults.forEach(r => {
+
+            const row = document.createElement("tr");
+
+            addCell(row, getDate(r.test_date));
+            addCell(row, r.target_tapping);
+            addCell(row, r.reaction_time);
+            addCell(row, r.alternating_taps);
+            addCell(row, r.moving_target);
+
+            table.appendChild(row);
+        });
     }
 
     document.getElementById("report").textContent =
-        "Participant " + (participant?.participant_number ?? "—") +
+        "Participant " + selected +
         " has " + participantResults.length +
-        " recorded test sessions. Review the results over time to identify " +
-        "patterns that may warrant further research review. These results " +
-        "are not a diagnosis or clinical assessment.";
+        " recorded test sessions. Review changes over time, " +
+        "considering normal variation and missing data. " +
+        "These results are not a diagnosis or clinical assessment.";
+
+    const missingDates = participantResults.filter(
+        r => !r.test_date
+    ).length;
+
+    const missingScores = participantResults.filter(r =>
+        r.target_tapping == null ||
+        r.reaction_time == null ||
+        r.alternating_taps == null ||
+        r.moving_target == null
+    ).length;
 
     document.getElementById("quality").textContent =
-        participantResults.length +
-        " test sessions available. Check for missing results, inconsistent " +
-        "test records and unusual variation before drawing conclusions.";
+        participantResults.length + " test sessions recorded. " +
+        missingDates + " missing dates and " +
+        missingScores + " sessions with at least one missing score. " +
+        "Check the records before interpreting trends.";
 }
 
 loadData();
+
 </script>
 
 </body>
 </html>
-
