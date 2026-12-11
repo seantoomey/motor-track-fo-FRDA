@@ -1,0 +1,766 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MotorMonitor | System Analytics</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg: #090d20;
+    --panel: #191f41;
+    --panel2: #252b52;
+    --line: #44386f;
+    --text: #f4f1ff;
+    --muted: #c4c0dc;
+    --accent: #c9baff;
+    --pink: #ff2e93;
+    --good: #71d6ad;
+    --warn: #ffd27a;
+    --bad: #ff9b9b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+h1 { margin: 0; color: var(--accent); }
+h2 { margin: 0 0 14px; color: var(--accent); font-size: 19px; }
+
+p {
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+button {
+    background: #30275c;
+    color: white;
+    border: 1px solid #8068c9;
+    padding: 11px 15px;
+    border-radius: 9px;
+    cursor: pointer;
+    margin: 3px;
+}
+
+button:hover { background: #493b7d; }
+
+.sub { color: var(--muted); margin-top: 6px; }
+
+#status {
+    padding: 14px;
+    background: var(--panel2);
+    border-radius: 10px;
+    margin: 20px 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#dashboard { display: none; }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+}
+
+.stat, .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.stat span {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 29px;
+    color: var(--accent);
+    margin-top: 9px;
+    overflow-wrap: anywhere;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.panel { margin-bottom: 16px; min-width: 0; }
+.chartbox { height: 290px; position: relative; }
+.wide { grid-column: 1 / -1; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+}
+
+th, td {
+    text-align: left;
+    padding: 11px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+}
+
+th { color: var(--accent); }
+.tablewrap { overflow-x: auto; }
+.small { font-size: 12px; color: var(--muted); }
+.good { color: var(--good); }
+.warn { color: var(--warn); }
+.bad { color: var(--bad); }
+
+ul {
+    padding-left: 20px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+@media(max-width:760px) {
+    body { padding: 14px; }
+    .layout { grid-template-columns: 1fr; }
+    .wide { grid-column: auto; }
+    .chartbox { height: 250px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>MotorMonitor</h1>
+        <div class="sub">System analytics & data quality dashboard</div>
+    </div>
+
+    <div>
+        <button onclick="location.href='researcher.html'">
+            Back to researcher dashboard
+        </button>
+
+        <button onclick="refreshData()">
+            Refresh data
+        </button>
+    </div>
+</header>
+
+<div id="status">Checking researcher session...</div>
+
+<main id="dashboard">
+
+<p class="small">
+Read-only overview generated from your existing researcher-data endpoint.
+This page does not create, edit or delete records.
+</p>
+
+<section class="grid">
+
+    <div class="stat">
+        <span>Registered participants</span>
+        <strong id="participants">—</strong>
+    </div>
+
+    <div class="stat">
+        <span>Active participants</span>
+        <strong id="active">—</strong>
+    </div>
+
+    <div class="stat">
+        <span>Saved test sessions</span>
+        <strong id="sessions">—</strong>
+    </div>
+
+    <div class="stat">
+        <span>Individual test results saved</span>
+        <strong id="testItems">—</strong>
+    </div>
+
+    <div class="stat">
+        <span>Latest recorded test</span>
+        <strong id="latest">—</strong>
+    </div>
+
+    <div class="stat">
+        <span>Data completeness</span>
+        <strong id="completeness">—</strong>
+    </div>
+
+</section>
+
+<section class="layout">
+
+    <div class="panel">
+        <h2>Saved results by test</h2>
+        <div class="chartbox">
+            <canvas id="testChart"></canvas>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Test sessions over time</h2>
+        <div class="chartbox">
+            <canvas id="timeChart"></canvas>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Participant activity</h2>
+        <div class="chartbox">
+            <canvas id="activityChart"></canvas>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Weekly test sessions</h2>
+        <div class="chartbox">
+            <canvas id="weeklyChart"></canvas>
+        </div>
+    </div>
+
+    <div class="panel wide">
+        <h2>Test completion breakdown</h2>
+
+        <div class="tablewrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Test</th>
+                        <th>Records containing a result</th>
+                        <th>Missing results</th>
+                        <th>Completion rate</th>
+                    </tr>
+                </thead>
+
+                <tbody id="breakdown"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Data quality checks</h2>
+        <div id="quality"></div>
+    </div>
+
+    <div class="panel">
+        <h2>Interpretation notes</h2>
+        <ul>
+            <li>A saved session is one row in the results table. It can contain up to four test results.</li>
+            <li>Completion rate measures whether a result field is present, not whether the participant performed accurately.</li>
+            <li>Unusual values are flagged for review, not automatically treated as errors.</li>
+            <li>This dashboard is descriptive research support, not a clinical assessment or diagnosis.</li>
+        </ul>
+    </div>
+
+    <div class="panel wide">
+        <h2>Participant activity summary</h2>
+
+        <div class="tablewrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Participant number</th>
+                        <th>Sessions recorded</th>
+                        <th>First recorded test</th>
+                        <th>Most recent test</th>
+                    </tr>
+                </thead>
+
+                <tbody id="participantRows"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+</main>
+
+<script>
+
+const SUPABASE_URL =
+"https://lihamiyfzlvfmmpcorlb.supabase.co";
+
+// Keep this consistent with your existing researcher dashboard.
+const SUPABASE_KEY =
+"sb_publishable_6FLGvCfBrAmvQP9F6SbpFA_bzGdr8kd";
+
+const statusBox = document.getElementById("status");
+const dashboard = document.getElementById("dashboard");
+
+let charts = {};
+let participants = [];
+let results = [];
+
+function status(message, isError = false) {
+    statusBox.textContent = message;
+
+    statusBox.style.border =
+        isError ? "1px solid #ff9b9b" : "1px solid transparent";
+
+    statusBox.style.color =
+        isError ? "#ffb4b4" : "#f4f1ff";
+}
+
+function dateValue(value) {
+    if (!value) return null;
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function hasValue(value) {
+    return value !== null &&
+        value !== undefined &&
+        !(typeof value === "string" && value.trim() === "");
+}
+
+function safeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+}
+
+function drawChart(id, type, labels, datasets) {
+
+    if (charts[id]) {
+        charts[id].destroy();
+    }
+
+    charts[id] = new Chart(
+        document.getElementById(id),
+        {
+            type: type,
+
+            data: {
+                labels: labels,
+                datasets: datasets
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        labels: { color: "#f4f1ff" }
+                    }
+                },
+
+                scales: type === "doughnut" ? {} : {
+                    x: {
+                        ticks: { color: "#c4c0dc" },
+                        grid: { color: "rgba(196,192,220,.10)" }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: "#c4c0dc",
+                            precision: 0
+                        },
+                        grid: { color: "rgba(196,192,220,.10)" }
+                    }
+                }
+            }
+        }
+    );
+}
+
+function render() {
+
+    const names = [
+        ["target_tapping", "Target tapping"],
+        ["reaction_time", "Reaction time"],
+        ["alternating_taps", "Alternating taps"],
+        ["moving_target", "Moving target"]
+    ];
+
+    const counts = names.map(([key]) =>
+        results.filter(r => hasValue(r[key])).length
+    );
+
+    const totalSlots = results.length * 4;
+
+    const saved = counts.reduce((a, b) => a + b, 0);
+
+    const activeSet = new Set(
+        results.map(r => String(r.participant_number))
+    );
+
+    const dates = results
+        .map(r => dateValue(r.test_date))
+        .filter(Boolean)
+        .sort((a, b) => a - b);
+
+    const latest = dates.length ? dates[dates.length - 1] : null;
+
+    const complete = totalSlots
+        ? saved / totalSlots * 100
+        : 0;
+
+    document.getElementById("participants").textContent =
+        participants.length;
+
+    document.getElementById("active").textContent =
+        activeSet.size;
+
+    document.getElementById("sessions").textContent =
+        results.length;
+
+    document.getElementById("testItems").textContent =
+        saved;
+
+    document.getElementById("latest").textContent =
+        latest ? latest.toLocaleDateString() : "—";
+
+    document.getElementById("completeness").textContent =
+        totalSlots ? complete.toFixed(1) + "%" : "—";
+
+    drawChart(
+        "testChart",
+        "bar",
+        names.map(x => x[1]),
+        [{
+            label: "Saved results",
+            data: counts,
+            backgroundColor: [
+                "#ff2e93",
+                "#c9baff",
+                "#71d6ad",
+                "#ffd27a"
+            ]
+        }]
+    );
+
+    const byDate = {};
+
+    results.forEach(r => {
+        const d = dateValue(r.test_date);
+
+        if (d) {
+            const key = d.toLocaleDateString();
+            byDate[key] = (byDate[key] || 0) + 1;
+        }
+    });
+
+    const dateLabels = Object.keys(byDate);
+
+    drawChart(
+        "timeChart",
+        "line",
+        dateLabels,
+        [{
+            label: "Sessions",
+            data: dateLabels.map(k => byDate[k]),
+            borderColor: "#ff2e93",
+            backgroundColor: "rgba(255,46,147,.15)",
+            tension: .25,
+            fill: true
+        }]
+    );
+
+    const distribution = {
+        "0 sessions": 0,
+        "1 session": 0,
+        "2–3 sessions": 0,
+        "4+ sessions": 0
+    };
+
+    participants.forEach(p => {
+
+        const n = results.filter(
+            r => String(r.participant_number) ===
+                 String(p.participant_number)
+        ).length;
+
+        if (n === 0) distribution["0 sessions"]++;
+        else if (n === 1) distribution["1 session"]++;
+        else if (n <= 3) distribution["2–3 sessions"]++;
+        else distribution["4+ sessions"]++;
+    });
+
+    drawChart(
+        "activityChart",
+        "doughnut",
+        Object.keys(distribution),
+        [{
+            data: Object.values(distribution),
+            backgroundColor: [
+                "#6d7394",
+                "#ff2e93",
+                "#c9baff",
+                "#71d6ad"
+            ]
+        }]
+    );
+
+    const weeks = {};
+
+    results.forEach(r => {
+
+        const d = dateValue(r.test_date);
+
+        if (!d) return;
+
+        const x = new Date(Date.UTC(
+            d.getFullYear(),
+            d.getMonth(),
+            d.getDate()
+        ));
+
+        const day = x.getUTCDay() || 7;
+
+        x.setUTCDate(x.getUTCDate() + 4 - day);
+
+        const yearStart = new Date(
+            Date.UTC(x.getUTCFullYear(), 0, 1)
+        );
+
+        const week = Math.ceil(
+            (((x - yearStart) / 86400000) + 1) / 7
+        );
+
+        const key = x.getUTCFullYear() +
+            "-W" + String(week).padStart(2, "0");
+
+        weeks[key] = (weeks[key] || 0) + 1;
+    });
+
+    const weekLabels = Object.keys(weeks).sort();
+
+    drawChart(
+        "weeklyChart",
+        "bar",
+        weekLabels,
+        [{
+            label: "Sessions",
+            data: weekLabels.map(k => weeks[k]),
+            backgroundColor: "#c9baff"
+        }]
+    );
+
+    document.getElementById("breakdown").innerHTML =
+        names.map(([key, label], i) => {
+
+            const missing = results.length - counts[i];
+
+            const rate = results.length
+                ? counts[i] / results.length * 100
+                : 0;
+
+            return `
+                <tr>
+                    <td>${label}</td>
+                    <td>${counts[i]}</td>
+                    <td>${missing}</td>
+                    <td>${rate.toFixed(1)}%</td>
+                </tr>
+            `;
+
+        }).join("") ||
+        '<tr><td colspan="4">No result records available.</td></tr>';
+
+    // Potential duplicate participant/timestamp pairs.
+    const keys = results.map(r =>
+        String(r.participant_number) + "|" + String(r.test_date)
+    );
+
+    const duplicateRows =
+        keys.length - new Set(keys).size;
+
+    const missingDate = results.filter(
+        r => !dateValue(r.test_date)
+    ).length;
+
+    const missingParticipant = results.filter(
+        r => !hasValue(r.participant_number)
+    ).length;
+
+    const emptySessions = results.filter(r =>
+        names.every(([key]) => !hasValue(r[key]))
+    ).length;
+
+    const qualityItems = [
+        ["Records with a missing/invalid date", missingDate],
+        ["Records with no participant number", missingParticipant],
+        ["Sessions with all four test fields empty", emptySessions],
+        ["Potential duplicate participant/timestamp pairs", duplicateRows]
+    ];
+
+    document.getElementById("quality").innerHTML = `
+        <p>
+            <strong>Overall field completeness:</strong>
+            ${totalSlots ? complete.toFixed(1) + "%" : "Not available"}
+        </p>
+
+        <p class="small">
+            Checked ${results.length} session records and
+            ${totalSlots} possible test-result fields.
+        </p>
+
+        <ul>
+            ${qualityItems.map(([label, n]) => `
+                <li>
+                    ${safeText(label)}:
+                    <strong class="${n ? "warn" : "good"}">${n}</strong>
+                </li>
+            `).join("")}
+        </ul>
+
+        <p class="small">
+            A duplicate timestamp is only a potential duplicate;
+            two legitimate sessions could share a timestamp.
+        </p>
+    `;
+
+    const rows = participants.map(p => {
+
+        const own = results.filter(
+            r => String(r.participant_number) ===
+                 String(p.participant_number)
+        );
+
+        const ds = own
+            .map(r => dateValue(r.test_date))
+            .filter(Boolean)
+            .sort((a, b) => a - b);
+
+        return `
+            <tr>
+                <td>${safeText(p.participant_number ?? "—")}</td>
+                <td>${own.length}</td>
+                <td>${ds.length ? ds[0].toLocaleDateString() : "—"}</td>
+                <td>${ds.length ? ds[ds.length - 1].toLocaleDateString() : "—"}</td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("participantRows").innerHTML =
+        rows.join("") ||
+        '<tr><td colspan="4">No participants returned.</td></tr>';
+}
+
+async function refreshData() {
+
+    const token =
+        sessionStorage.getItem("motorMonitorResearcherToken");
+
+    const researcherId =
+        sessionStorage.getItem("motorMonitorResearcherId");
+
+    if (!token || !researcherId) {
+
+        status(
+            "Researcher session not found.\n" +
+            "Sign in through researcher-login.html first, " +
+            "then open analytics.html in the same browser session.",
+            true
+        );
+
+        dashboard.style.display = "none";
+        return;
+    }
+
+    status("Loading read-only research data...");
+
+    try {
+
+        const response = await fetch(
+            SUPABASE_URL + "/functions/v1/sign-in-system",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": "Bearer " + token
+                },
+
+                body: JSON.stringify({
+                    action: "researcher-data"
+                })
+            }
+        );
+
+        const raw = await response.text();
+
+        let data;
+
+        try {
+            data = JSON.parse(raw);
+        } catch {
+            throw new Error(
+                "Server returned a non-JSON response (HTTP " +
+                response.status + ")."
+            );
+        }
+
+        if (!response.ok || data.success === false) {
+            throw new Error(
+                data.error || data.message || ("HTTP " + response.status)
+            );
+        }
+
+        if (
+            !Array.isArray(data.participants) ||
+            !Array.isArray(data.results)
+        ) {
+            throw new Error(
+                "The endpoint did not return participant and results arrays."
+            );
+        }
+
+        participants = data.participants;
+        results = data.results;
+
+        render();
+
+        dashboard.style.display = "block";
+
+        status(
+            "Analytics updated successfully. " +
+            participants.length + " participants and " +
+            results.length + " saved test sessions loaded."
+        );
+
+    } catch (error) {
+
+        status(
+            "Could not load analytics:\n" +
+            error.message +
+            "\n\nYour existing dashboard and database have not been changed.",
+            true
+        );
+    }
+}
+
+refreshData();
+
+</script>
+
+</body>
+</html>
